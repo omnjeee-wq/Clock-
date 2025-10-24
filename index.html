@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.5s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .display-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .clock-display {
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .date-display {
+            font-size: 1.5rem;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .stopwatch-display, .timer-display {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .timer-inputs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-input label {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .timer-input input {
+            width: 80px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .settings-panel {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 500px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .settings-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .setting-option {
+            margin-bottom: 20px;
+        }
+
+        .setting-option label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .theme-selector, .font-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .theme-option, .font-option {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .theme-option.active, .font-option.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+
+        .custom-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .custom-file-input {
+            display: none;
+        }
+
+        .custom-file-label {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            text-align: center;
+            flex: 1;
+        }
+
+        .custom-file-label:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .toggle-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .close-settings {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-settings:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Landscape mode adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .display-area {
+                min-height: 200px;
+                padding: 15px;
+            }
+            
+            .clock-display, .stopwatch-display, .timer-display {
+                font-size: 3rem;
+            }
+            
+            .date-display {
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                margin-top: 10px;
+            }
+            
+            .control-btn {
+                padding: 8px 15px;
+            }
+        }
+
+        /* Hide elements initially */
+        .mode-content {
+            display: none;
+        }
+
+        .mode-content.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="container">
+        <header>
+            <div class="app-title">Digital Clock Pro</div>
+            <div class="settings-toggle">
+                <button class="control-btn" id="settingsBtn">Settings</button>
+            </div>
+        </header>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="clock">Clock</button>
+            <button class="mode-btn" data-mode="stopwatch">Stopwatch</button>
+            <button class="mode-btn" data-mode="timer">Timer</button>
+        </div>
+
+        <div class="display-area" id="displayArea">
+            <!-- Clock Mode -->
+            <div class="mode-content active" id="clock-mode">
+                <div class="clock-display" id="clock">00:00:00</div>
+                <div class="date-display" id="date">Loading...</div>
+            </div>
+
+            <!-- Stopwatch Mode -->
+            <div class="mode-content" id="stopwatch-mode">
+                <div class="stopwatch-display" id="stopwatch">00:00:00.00</div>
+                <div class="controls">
+                    <button class="control-btn" id="startStopwatch">Start</button>
+                    <button class="control-btn" id="lapStopwatch">Lap</button>
+                    <button class="control-btn" id="resetStopwatch">Reset</button>
+                </div>
+                <div id="laps" style="margin-top: 20px; text-align: left; width: 100%; max-height: 150px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- Timer Mode -->
+            <div class="mode-content" id="timer-mode">
+                <div class="timer-display" id="timer">00:00:00</div>
+                <div class="timer-inputs">
+                    <div class="timer-input">
+                        <label for="hours">Hours</label>
+                        <input type="number" id="hours" min="0" max="23" value="0">
+                    </div>
+                    <div class="timer-input">
+                        <label for="minutes">Minutes</label>
+                        <input type="number" id="minutes" min="0" max="59" value="0">
+                    </div>
+                    <div class="timer-input">
+                        <label for="seconds">Seconds</label>
+                        <input type="number" id="seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="control-btn" id="startTimer">Start</button>
+                    <button class="control-btn" id="pauseTimer">Pause</button>
+                    <button class="control-btn" id="resetTimer">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <button class="close-settings" id="closeSettings">×</button>
+            <h3 class="settings-title">Customize Your Clock</h3>
+            
+            <div class="setting-option">
+                <label>Clock Display Options:</label>
+                <div class="toggle-option">
+                    <span>Show Seconds</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="showSeconds" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="setting-option">
+                <label>Select Theme:</label>
+                <div class="theme-selector">
+                    <div class="theme-option active" data-theme="default">Default</div>
+                    <div class="theme-option" data-theme="dark">Dark</div>
+                    <div class="theme-option" data-theme="blue">Blue</div>
+                    <div class="theme-option" data-theme="green">Green</div>
+                    <div class="theme-option" data-theme="purple">Purple</div>
+                </div>
+            </div>
+            
+            <div class="setting-option">
+                <label>Select Font:</label>
+                <div class="font-selector">
+                    <div class="font-option active" data-font="default">Default</div>
+                    <div class="font-option" data-font="digital">Digital</div>
+                    <div class="font-option" data-font="modern">Modern</div>
+                    <div class="font-option" data-font="elegant">Elegant</div>
+                </div>
+                <div class="custom-option">
+                    <input type="file" id="fontFile" class="custom-file-input" accept=".ttf,.otf,.woff,.woff2">
+                    <label for="fontFile" class="custom-file-label">Upload Custom Font</label>
+                </div>
+            </div>
+            
+            <div class="setting-option">
+                <label>Custom Background:</label>
+                <div class="custom-option">
+                    <input type="file" id="bgImage" class="custom-file-input" accept="image/*">
+                    <label for="bgImage" class="custom-file-label">Choose Background Image</label>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Touch anywhere to show settings | Double tap to hide</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const clockElement = document.getElementById('clock');
+        const dateElement = document.getElementById('date');
+        const stopwatchElement = document.getElementById('stopwatch');
+        const timerElement = document.getElementById('timer');
+        const lapsElement = document.getElementById('laps');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const overlay = document.getElementById('overlay');
+        const displayArea = document.getElementById('displayArea');
+        
+        // Mode buttons
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const modeContents = document.querySelectorAll('.mode-content');
+        
+        // Stopwatch elements
+        const startStopwatchBtn = document.getElementById('startStopwatch');
+        const lapStopwatchBtn = document.getElementById('lapStopwatch');
+        const resetStopwatchBtn = document.getElementById('resetStopwatch');
+        
+        // Timer elements
+        const startTimerBtn = document.getElementById('startTimer');
+        const pauseTimerBtn = document.getElementById('pauseTimer');
+        const resetTimerBtn = document.getElementById('resetTimer');
+        const hoursInput = document.getElementById('hours');
+        const minutesInput = document.getElementById('minutes');
+        const secondsInput = document.getElementById('seconds');
+        
+        // Settings elements
+        const settingsBtn = document.getElementById('settingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettings');
+        const themeOptions = document.querySelectorAll('.theme-option');
+        const fontOptions = document.querySelectorAll('.font-option');
+        const showSecondsToggle = document.getElementById('showSeconds');
+        const fontFileInput = document.getElementById('fontFile');
+        const bgImageInput = document.getElementById('bgImage');
+        
+        // Variables
+        let stopwatchInterval;
+        let stopwatchRunning = false;
+        let stopwatchTime = 0;
+        let lapCount = 1;
+        
+        let timerInterval;
+        let timerRunning = false;
+        let timerTime = 0;
+        
+        let showSeconds = true;
+        let lastTapTime = 0;
+
+        // Initialize the app
+        function init() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Mode switching
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const mode = button.getAttribute('data-mode');
+                    
+                    // Update active button
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Show corresponding content
+                    modeContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${mode}-mode`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Stopwatch controls
+            startStopwatchBtn.addEventListener('click', toggleStopwatch);
+            lapStopwatchBtn.addEventListener('click', recordLap);
+            resetStopwatchBtn.addEventListener('click', resetStopwatch);
+            
+            // Timer controls
+            startTimerBtn.addEventListener('click', startTimer);
+            pauseTimerBtn.addEventListener('click', pauseTimer);
+            resetTimerBtn.addEventListener('click', resetTimer);
+            
+            // Settings
+            settingsBtn.addEventListener('click', showSettings);
+            closeSettingsBtn.addEventListener('click', hideSettings);
+            overlay.addEventListener('click', hideSettings);
+            
+            // Theme selection
+            themeOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    themeOptions.forEach(opt => opt.classList.remove('active'));
+                    option.classList.add('active');
+                    applyTheme(option.getAttribute('data-theme'));
+                });
+            });
+            
+            // Font selection
+            fontOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    fontOptions.forEach(opt => opt.classList.remove('active'));
+                    option.classList.add('active');
+                    applyFont(option.getAttribute('data-font'));
+                });
+            });
+            
+            // Toggle seconds
+            showSecondsToggle.addEventListener('change', function() {
+                showSeconds = this.checked;
+                updateClock();
+            });
+            
+            // Custom font upload
+            fontFileInput.addEventListener('change', handleCustomFont);
+            
+            // Custom background
+            bgImageInput.addEventListener('change', handleBackgroundImage);
+            
+            // Single tap to show settings, double tap to hide
+            displayArea.addEventListener('click', handleDisplayTap);
+        }
+        
+        // Handle display area taps
+        function handleDisplayTap(e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTapTime;
+            
+            if (tapLength < 300 && tapLength > 0) {
+                // Double tap - hide settings
+                hideSettings();
+            } else {
+                // Single tap - show settings
+                showSettings();
+            }
+            
+            lastTapTime = currentTime;
+        }
+        
+        // Show settings panel
+        function showSettings() {
+            settingsPanel.style.display = 'block';
+            overlay.style.display = 'block';
+        }
+        
+        // Hide settings panel
+        function hideSettings() {
+            settingsPanel.style.display = 'none';
+            overlay.style.display = 'none';
+        }
+        
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            let timeString;
+            
+            if (showSeconds) {
+                timeString = now.toLocaleTimeString();
+            } else {
+                timeString = now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+            }
+            
+            const date = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            clockElement.textContent = timeString;
+            dateElement.textContent = date;
+        }
+        
+        // Stopwatch functions
+        function toggleStopwatch() {
+            if (stopwatchRunning) {
+                clearInterval(stopwatchInterval);
+                startStopwatchBtn.textContent = 'Start';
+            } else {
+                stopwatchInterval = setInterval(updateStopwatch, 10);
+                startStopwatchBtn.textContent = 'Stop';
+            }
+            stopwatchRunning = !stopwatchRunning;
+        }
+        
+        function updateStopwatch() {
+            stopwatchTime += 10;
+            updateStopwatchDisplay();
+        }
+        
+        function updateStopwatchDisplay() {
+            const hours = Math.floor(stopwatchTime / 3600000);
+            const minutes = Math.floor((stopwatchTime % 3600000) / 60000);
+            const seconds = Math.floor((stopwatchTime % 60000) / 1000);
+            const milliseconds = Math.floor((stopwatchTime % 1000) / 10);
+            
+            stopwatchElement.textContent = 
+                `${padTime(hours)}:${padTime(minutes)}:${padTime(seconds)}.${padTime(milliseconds)}`;
+        }
+        
+        function recordLap() {
+            if (!stopwatchRunning) return;
+            
+            const lapTime = stopwatchElement.textContent;
+            const lapElement = document.createElement('div');
+            lapElement.textContent = `Lap ${lapCount}: ${lapTime}`;
+            lapElement.style.padding = '5px 0';
+            lapElement.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+            lapsElement.prepend(lapElement);
+            lapCount++;
+        }
+        
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchRunning = false;
+            stopwatchTime = 0;
+            startStopwatchBtn.textContent = 'Start';
+            updateStopwatchDisplay();
+            lapsElement.innerHTML = '';
+            lapCount = 1;
+        }
+        
+        // Timer functions
+        function startTimer() {
+            if (timerRunning) return;
+            
+            if (timerTime === 0) {
+                const hours = parseInt(hoursInput.value) || 0;
+                const minutes = parseInt(minutesInput.value) || 0;
+                const seconds = parseInt(secondsInput.value) || 0;
+                
+                timerTime = (hours * 3600 + minutes * 60 + seconds) * 1000;
+                
+                if (timerTime === 0) {
+                    alert('Please set a timer value!');
+                    return;
+                }
+            }
+            
+            timerInterval = setInterval(updateTimer, 10);
+            timerRunning = true;
+            startTimerBtn.disabled = true;
+        }
+        
+        function updateTimer() {
+            timerTime -= 10;
+            
+            if (timerTime <= 0) {
+                timerTime = 0;
+                clearInterval(timerInterval);
+                timerRunning = false;
+                startTimerBtn.disabled = false;
+                alert('Timer finished!');
+            }
+            
+            updateTimerDisplay();
+        }
+        
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerTime / 3600000);
+            const minutes = Math.floor((timerTime % 3600000) / 60000);
+            const seconds = Math.floor((timerTime % 60000) / 1000);
+            const milliseconds = Math.floor((timerTime % 1000) / 10);
+            
+            timerElement.textContent = 
+                `${padTime(hours)}:${padTime(minutes)}:${padTime(seconds)}.${padTime(milliseconds)}`;
+        }
+        
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            startTimerBtn.disabled = false;
+        }
+        
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerTime = 0;
+            startTimerBtn.disabled = false;
+            updateTimerDisplay();
+        }
+        
+        // Utility functions
+        function padTime(value) {
+            return value.toString().padStart(2, '0');
+        }
+        
+        function applyTheme(theme) {
+            const body = document.body;
+            
+            // Remove existing background image
+            body.style.backgroundImage = 'none';
+            
+            // Apply selected theme
+            switch(theme) {
+                case 'dark':
+                    body.style.background = 'linear-gradient(135deg, #0f0f0f, #232323, #3a3a3a)';
+                    break;
+                case 'blue':
+                    body.style.background = 'linear-gradient(135deg, #0f4c75, #3282b8, #bbe1fa)';
+                    break;
+                case 'green':
+                    body.style.background = 'linear-gradient(135deg, #1b4332, #2d6a4f, #40916c)';
+                    break;
+                case 'purple':
+                    body.style.background = 'linear-gradient(135deg, #3d348b, #7678ed, #b8b8ff)';
+                    break;
+                default:
+                    body.style.background = 'linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d)';
+            }
+        }
+        
+        function applyFont(font) {
+            const displayElements = document.querySelectorAll('.clock-display, .stopwatch-display, .timer-display, .date-display');
+            
+            // Remove existing font classes
+            displayElements.forEach(el => {
+                el.style.fontFamily = '';
+                el.style.letterSpacing = '';
+            });
+            
+            // Apply selected font
+            switch(font) {
+                case 'digital':
+                    displayElements.forEach(el => {
+                        el.style.fontFamily = "'Courier New', monospace";
+                        el.style.letterSpacing = '5px';
+                    });
+                    break;
+                case 'modern':
+                    displayElements.forEach(el => {
+                        el.style.fontFamily = "'Arial', sans-serif";
+                        el.style.letterSpacing = '2px';
+                    });
+                    break;
+                case 'elegant':
+                    displayElements.forEach(el => {
+                        el.style.fontFamily = "'Georgia', serif";
+                        el.style.letterSpacing = '1px';
+                    });
+                    break;
+                default:
+                    displayElements.forEach(el => {
+                        el.style.fontFamily = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+                        el.style.letterSpacing = '3px';
+                    });
+            }
+        }
+        
+        function handleCustomFont(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const font = new FontFace('CustomFont', `url(${e.target.result})`);
+                    font.load().then(function(loadedFont) {
+                        document.fonts.add(loadedFont);
+                        applyCustomFont();
+                    }).catch(function(error) {
+                        alert('Error loading font: ' + error);
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function applyCustomFont() {
+            const displayElements = document.querySelectorAll('.clock-display, .stopwatch-display, .timer-display, .date-display');
+            displayElements.forEach(el => {
+                el.style.fontFamily = 'CustomFont, sans-serif';
+            });
+        }
+        
+        function handleBackgroundImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.body.style.backgroundImage = `url(${e.target.result})`;
+                    document.body.style.backgroundSize = 'cover';
+                    document.body.style.backgroundPosition = 'center';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
